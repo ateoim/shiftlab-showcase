@@ -1,0 +1,11 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+address = "localhost"
+maxUploadSize = 50

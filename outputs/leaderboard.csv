@@ -1,0 +1,11 @@
+model,features,kind,ap,auc,capture10
+Random forest,with recent history,model,0.1305,0.7516,0.3492
+Gradient boosting,with recent history,model,0.1156,0.7246,0.3051
+Logistic regression,with recent history,model,0.1151,0.7643,0.2881
+Logistic regression,latest shift only,model,0.114,0.7409,0.3051
+Geophone pulse count,single signal,baseline,0.1077,0.7041,0.2542
+"High-energy rate, last 21 shifts",single signal,baseline,0.1041,0.7095,0.2927
+Gradient boosting,latest shift only,model,0.0996,0.6992,0.2542
+Random forest,latest shift only,model,0.0978,0.6925,0.2305
+Production shift flag,single signal,baseline,0.0699,0.6697,0.1547
+Routine seismic grade,single signal,baseline,0.0624,0.6053,0.1691
