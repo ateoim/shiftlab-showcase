@@ -14,6 +14,7 @@ from minerisk.review import (
     compare_methods,
     evaluate_review,
     select_top_k,
+    summarize_overlap,
 )
 
 
@@ -169,3 +170,28 @@ def test_duplicate_ids_and_non_finite_scores_are_rejected():
 def test_review_request_rejects_malformed_inputs(payload):
     with pytest.raises(ValidationError):
         ReviewRequest.model_validate(payload)
+
+
+def test_summarize_overlap_handles_empty_partial_and_duplicate_inputs(snapshot):
+    empty = summarize_overlap([], [])
+    assert empty.shared == 0
+    assert empty.union == 0
+    assert empty.jaccard is None
+
+    partial = summarize_overlap([1, 2, 3], [2, 3, 4, 5])
+    assert partial.shared == 2
+    assert partial.model_only == 1
+    assert partial.pulses_only == 2
+    assert partial.union == 5
+    assert partial.jaccard == pytest.approx(2 / 5)
+
+    hold = compare_methods(snapshot, "holdout", 50)
+    hold_overlap = summarize_overlap(hold.model.selected_shift_ids, hold.pulses.selected_shift_ids)
+    assert hold_overlap.shared == 11
+    assert hold_overlap.model_only == 39
+    assert hold_overlap.pulses_only == 39
+    assert hold_overlap.union == 89
+    assert hold_overlap.jaccard == pytest.approx(11 / 89)
+
+    with pytest.raises(ValueError, match="Duplicate shift IDs"):
+        summarize_overlap([1, 1], [2])

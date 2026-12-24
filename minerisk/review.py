@@ -145,6 +145,49 @@ class ReviewComparison(BaseModel):
     causal_alert_reference: CausalAlertReference
 
 
+class OverlapSummary(BaseModel):
+    """Set-overlap summary between two equal-budget shift selections."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    shared: int
+    model_only: int
+    pulses_only: int
+    union: int
+    jaccard: float | None
+
+
+def summarize_overlap(
+    model_ids: Sequence[int],
+    pulses_ids: Sequence[int],
+) -> OverlapSummary:
+    """Compute overlap counts and Jaccard similarity for two ranked shift-ID lists.
+
+    Rejects duplicate shift IDs within either input list. Returns ``jaccard=None``
+    when both lists are empty (``union == 0``).
+    """
+    model_set = set(model_ids)
+    pulses_set = set(pulses_ids)
+    if len(model_set) != len(model_ids):
+        raise ValueError("Duplicate shift IDs in model_ids.")
+    if len(pulses_set) != len(pulses_ids):
+        raise ValueError("Duplicate shift IDs in pulses_ids.")
+
+    shared = len(model_set & pulses_set)
+    model_only = len(model_set - pulses_set)
+    pulses_only = len(pulses_set - model_set)
+    union = len(model_set | pulses_set)
+    jaccard = (shared / union) if union > 0 else None
+
+    return OverlapSummary(
+        shared=shared,
+        model_only=model_only,
+        pulses_only=pulses_only,
+        union=union,
+        jaccard=jaccard,
+    )
+
+
 def select_top_k(eligible: Sequence[EligibleRecord], budget: int) -> list[EligibleRecord]:
     """Rank label-free records descending by score, ties broken by ascending shift_no.
 
